@@ -1,0 +1,27 @@
+# Byte-compiled / cached
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Build / distribution
+build/
+dist/
+*.egg-info/
+*.egg
+
+# Virtual envs (poetry is configured to reuse the conda env, but just in case)
+.venv/
+venv/
+
+# Editor / OS cruft
+.idea/
+.vscode/
+.DS_Store

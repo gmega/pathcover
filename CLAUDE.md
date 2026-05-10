@@ -1,3 +1,17 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+The goal of this project is to build a symbolic execution engine for a small pipeline DSL, used to partition the input space into equivalence classes and generate test cases for each class. Existing tooling (e.g. an SMT solver, an existing symbolic execution library) may be used.
+
+Production deps already in `pyproject.toml`: `z3-solver` (SMT backend) and `crosshair-tool` (Python symbolic execution library). Dev deps: `pytest`, `pytest-cov`, `mypy` (strict), `ruff`.
+
+Layout is `src/pathcover/` for the package and `tests/` for tests (configured via `[tool.poetry] packages` and `[tool.pytest.ini_options]` in `pyproject.toml`).
+
+## Pipeline model
+
 We define a pipeline as a sequence of processing steps over a record. The input record is x, the output is y, so we have:
 
 f(x) = f_1(f_2(f_3(f_4(x))))
@@ -9,14 +23,28 @@ The $f_i$ are computable functions written in a subset of Python. They manipulat
 1. Variable assignment/reassignment;
 2. If statements;
 3. For loops;
-4. Transformations to the dict; i.e., fields can be renamed, dropped, or the dict can be reformatted into another dict.
+4. Arithmetic operations.
 
-I want to write a symbolic execution engine for this which allows me to partition the input space into equivalence classes and then generate test cases for each class. You can use existing tooling.
+Dicts can be transformed by adding, removing, or renaming fields. The user can also add customized subdicts (i.e. the structure of the dict can change).
 
-## Development Methodology
+## Development methodology
 
-I want you to strive for simplicity. I also want you to ask questions when you need clarity.
+- Strive for simplicity. Ask questions when you need clarity rather than guessing.
+- Follow TDD _religiously_: red → green → refactor. Never skip the REFACTOR step.
 
-I want you to follow a test-first approach (TDD), in which you _religiously_ follow the red-green-refactor cycle. Pay particular attention to the REFACTOR steps, and NEVER skip them.
+## Tooling
 
-You should use the `pathcover` conda env to install dependencies. You should use poetry to manage dependencies. Make sure to split dev and production dependencies correctly.
+- Use the `pathcover` conda env for all dependency installation and command execution. Poetry is installed inside that env (`poetry.toml` sets `virtualenvs.create = false` so Poetry reuses the conda env instead of building its own venv).
+- Manage dependencies with Poetry. Split dev and production dependencies correctly (`poetry add <pkg>` for prod, `poetry add --group dev <pkg>` for dev).
+
+## Commands
+
+All commands assume the `pathcover` conda env is active (or prefix with `conda run -n pathcover --no-capture-output`):
+
+- Install / sync deps: `poetry install`
+- Run tests: `pytest`
+- Run a single test: `pytest tests/test_smoke.py::test_package_imports`
+- Coverage: `pytest --cov=pathcover --cov-report=term-missing`
+- Lint: `ruff check .`
+- Format: `ruff format .`
+- Typecheck: `mypy` (strict mode is on; new code must type-check clean)

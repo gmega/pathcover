@@ -1,0 +1,41 @@
+[project]
+name = "pathcover"
+version = "0.1.0"
+description = "Symbolic execution engine for a small Python pipeline DSL."
+authors = [{ name = "Giuliano Mega", email = "giuliano.mega@gmail.com" }]
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+dependencies = ["z3-solver (>=4.16.0.0,<5.0.0.0)", "crosshair-tool (>=0.0.104,<0.0.105)"]
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+packages = [{ include = "pathcover", from = "src" }]
+
+[dependency-groups]
+dev = [
+    "pytest (>=9.0.3,<10.0.0)",
+    "pytest-cov (>=7.1.0,<8.0.0)",
+    "mypy (>=2.0.0,<3.0.0)",
+    "ruff (>=0.15.12,<0.16.0)"
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["src", "tests"]
+strict = true
+
