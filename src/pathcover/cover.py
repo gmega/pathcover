@@ -13,7 +13,13 @@ PipelineStep = Callable[..., Any]
 
 
 def cover(steps: list[PipelineStep]) -> list[dict[str, Any]]:
-    """Return one input record per execution path of `f_n ∘ … ∘ f_1`."""
+    """Return one input record per execution path of the composed pipeline.
+
+    Each step must be a function annotated as ``(x: SomeTypedDict) -> SomeTypedDict``.
+    Nested TypedDicts are supported. Loose annotations like ``dict`` or
+    ``dict[str, int]`` make CrossHair explore the dict's *key set* symbolically
+    and produce mostly KeyError paths — use TypedDict.
+    """
     if not steps:
         raise ValueError("cover() requires at least one pipeline step")
 

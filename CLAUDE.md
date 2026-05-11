@@ -27,7 +27,11 @@ The $f_i$ are computable functions written in a subset of Python. They manipulat
 
 Dicts can be transformed by adding, removing, or renaming fields. The user can also add customized subdicts (i.e. the structure of the dict can change).
 
-## Development methodology
+## User function contract
+
+Pathcover wraps CrossHair (see `src/pathcover/cover.py`). For CrossHair to symbolically explore *values* inside the input record rather than its *key set*, each pipeline step must annotate input and output as a `TypedDict` (nested TypedDicts are supported).
+
+A loose annotation like `dict[str, int]` causes CrossHair to enumerate possible key sets and produce mostly KeyError paths — looks like "lots of coverage" but is garbage. If you see many `PathSummary`s with `exc=KeyError`, the user almost certainly forgot to use `TypedDict`.
 
 - Strive for simplicity. Ask questions when you need clarity rather than guessing.
 - Follow TDD _religiously_: red → green → refactor. Never skip the REFACTOR step.
@@ -43,7 +47,7 @@ All commands assume the `pathcover` conda env is active (or prefix with `conda r
 
 - Install / sync deps: `poetry install`
 - Run tests: `pytest`
-- Run a single test: `pytest tests/test_smoke.py::test_package_imports`
+- Run a single test: `pytest tests/test_cover.py::test_cover_handles_nested_typeddict_inputs`
 - Coverage: `pytest --cov=pathcover --cov-report=term-missing`
 - Lint: `ruff check .`
 - Format: `ruff format .`

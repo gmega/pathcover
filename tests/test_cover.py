@@ -65,3 +65,32 @@ def test_cover_enumerates_all_reachable_branch_combinations_across_pipeline() ->
     non_positive_path = [r for r in inputs if r["a"] <= 0]
     assert positive_path, f"positive pipeline path not covered: {inputs!r}"
     assert non_positive_path, f"non-positive pipeline path not covered: {inputs!r}"
+
+
+class _Inner(TypedDict):
+    score: int
+
+
+class _Outer(TypedDict):
+    item: _Inner
+
+
+def _branch_on_nested(x: _Outer) -> _Outer:
+    if x["item"]["score"] > 0:
+        return {"item": {"score": 1}}
+    else:
+        return {"item": {"score": -1}}
+
+
+def test_cover_handles_nested_typeddict_inputs() -> None:
+    inputs = cover([_branch_on_nested])
+
+    for record in inputs:
+        assert set(record.keys()) == {"item"}
+        assert set(record["item"].keys()) == {"score"}
+        assert isinstance(record["item"]["score"], int)
+
+    positive = [r for r in inputs if r["item"]["score"] > 0]
+    non_positive = [r for r in inputs if r["item"]["score"] <= 0]
+    assert positive, f"nested True branch not covered: {inputs!r}"
+    assert non_positive, f"nested False branch not covered: {inputs!r}"
