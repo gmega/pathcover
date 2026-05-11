@@ -35,7 +35,7 @@ Two runnable demos in `examples/`:
 - `cart_invoicing_demo.py` — 5-step pipeline including a `for`-loop stage over `list[Item]`.
 
 ```sh
-conda run -n pathcover --no-capture-output python examples/cart_invoicing_demo.py
+python examples/cart_invoicing_demo.py
 ```
 
 ## Development
