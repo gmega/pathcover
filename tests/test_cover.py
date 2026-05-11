@@ -94,3 +94,25 @@ def test_cover_handles_nested_typeddict_inputs() -> None:
     non_positive = [r for r in inputs if r["item"]["score"] <= 0]
     assert positive, f"nested True branch not covered: {inputs!r}"
     assert non_positive, f"nested False branch not covered: {inputs!r}"
+
+
+def _record_step(record: Rec) -> Rec:
+    return {"a": record["a"]}
+
+
+def _record_followup(record: Rec) -> Rec:
+    return {"a": record["a"]}
+
+
+def test_cover_does_not_require_first_parameter_to_be_named_x_single_step() -> None:
+    inputs = cover([_record_step])
+    assert inputs
+    for inp in inputs:
+        assert "a" in inp
+
+
+def test_cover_does_not_require_first_parameter_to_be_named_x_multi_step() -> None:
+    inputs = cover([_record_step, _record_followup])
+    assert inputs
+    for inp in inputs:
+        assert "a" in inp
