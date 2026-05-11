@@ -1,0 +1,39 @@
+"""Driving CrossHair's path_cover over a composed pipeline of dict-to-dict steps."""
+
+from collections.abc import Callable
+from functools import reduce
+from typing import Any
+
+import crosshair.core_and_libs  # noqa: F401  — import side effect registers opcode patches
+from crosshair.fnutil import FunctionInfo
+from crosshair.options import DEFAULT_OPTIONS
+from crosshair.path_cover import CoverageType, path_cover
+
+PipelineStep = Callable[..., Any]
+
+
+def cover(steps: list[PipelineStep]) -> list[dict[str, Any]]:
+    """Return one input record per execution path of `f_n ∘ … ∘ f_1`."""
+    if not steps:
+        raise ValueError("cover() requires at least one pipeline step")
+
+    pipeline = _compose(steps)
+    summaries = path_cover(
+        FunctionInfo.from_fn(pipeline),
+        DEFAULT_OPTIONS,
+        CoverageType.PATH,
+    )
+    return [dict(s.args.arguments["x"]) for s in summaries if s.exc is None]
+
+
+def _compose(steps: list[PipelineStep]) -> PipelineStep:
+    if len(steps) == 1:
+        return steps[0]
+
+    head, tail_return = steps[0], steps[-1].__annotations__.get("return", Any)
+
+    def pipeline(x: Any) -> Any:
+        return reduce(lambda acc, step: step(acc), steps, x)
+
+    pipeline.__annotations__ = {"x": head.__annotations__["x"], "return": tail_return}
+    return pipeline
