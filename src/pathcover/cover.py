@@ -4,7 +4,7 @@ from collections.abc import Callable
 from functools import reduce
 from typing import Any
 
-import crosshair.core_and_libs  # noqa: F401  — import side effect registers opcode patches
+import crosshair.core_and_libs  # noqa: F401 pyright: ignore[reportUnusedImport]  — import side effect registers opcode patches
 from crosshair.fnutil import FunctionInfo
 from crosshair.options import DEFAULT_OPTIONS
 from crosshair.path_cover import CoverageType, path_cover
