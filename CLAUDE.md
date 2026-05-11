@@ -33,6 +33,16 @@ Pathcover wraps CrossHair (see `src/pathcover/cover.py`). For CrossHair to symbo
 
 A loose annotation like `dict[str, int]` causes CrossHair to enumerate possible key sets and produce mostly KeyError paths — looks like "lots of coverage" but is garbage. If you see many `PathSummary`s with `exc=KeyError`, the user almost certainly forgot to use `TypedDict`.
 
+### PEP 563 (`from __future__ import annotations`) caveat
+
+`_compose` resolves stringified annotations via `typing.get_type_hints`, so user modules that opt into PEP 563 *generally* work — see `tests/test_future_annotations.py`. But CrossHair's symbolic exploration is brittle here: when a TypedDict field is a parameterised generic (e.g. `items: list[Item]`), PEP 563 causes the inner element type to be unresolvable during exploration, and any `for ... in x["items"]:` loop collapses to a single empty-list path.
+
+Concretely:
+- TypedDict fields of plain types (`int`, `bool`, nested TypedDicts): PEP 563 is fine.
+- TypedDict fields that are parameterised generics (`list[T]`, `dict[K, V]`, etc.) being *iterated*: drop the `from __future__ import annotations` in the user module.
+
+`examples/order_pricing_demo.py` uses PEP 563 (no list fields). `examples/cart_invoicing_demo.py` deliberately does *not* (it iterates `list[Item]`).
+
 - Strive for simplicity. Ask questions when you need clarity rather than guessing.
 - Follow TDD _religiously_: red → green → refactor. Never skip the REFACTOR step.
 
