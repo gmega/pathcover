@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 from functools import reduce
-from typing import Any
+from typing import Any, get_type_hints
 
 import crosshair.core_and_libs  # noqa: F401 pyright: ignore[reportUnusedImport]  — import side effect registers opcode patches
 from crosshair.fnutil import FunctionInfo
@@ -36,10 +36,16 @@ def _compose(steps: list[PipelineStep]) -> PipelineStep:
     if len(steps) == 1:
         return steps[0]
 
-    head, tail_return = steps[0], steps[-1].__annotations__.get("return", Any)
+    # Resolve hints against each step's own globals so PEP 563 stringified
+    # annotations (`from __future__ import annotations`) work too.
+    head_hints = get_type_hints(steps[0])
+    tail_hints = get_type_hints(steps[-1])
 
     def pipeline(x: Any) -> Any:
         return reduce(lambda acc, step: step(acc), steps, x)
 
-    pipeline.__annotations__ = {"x": head.__annotations__["x"], "return": tail_return}
+    pipeline.__annotations__ = {
+        "x": head_hints["x"],
+        "return": tail_hints.get("return", Any),
+    }
     return pipeline

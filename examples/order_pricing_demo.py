@@ -10,6 +10,8 @@ Run with::
     conda run -n pathcover --no-capture-output python examples/order_pricing_demo.py
 """
 
+from __future__ import annotations
+
 from functools import reduce
 from typing import TypedDict
 
